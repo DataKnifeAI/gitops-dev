@@ -35,6 +35,39 @@ spec:
             secretKeyRef:
               name: coder-github-oauth
               key: client-secret
+        # Authentik OIDC (secret coder-oidc created out of band)
+        - name: CODER_OIDC_ISSUER_URL
+          valueFrom:
+            secretKeyRef:
+              name: coder-oidc
+              key: issuer-url
+        - name: CODER_OIDC_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: coder-oidc
+              key: client-id
+        - name: CODER_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: coder-oidc
+              key: client-secret
+        - name: CODER_OIDC_SIGN_IN_TEXT
+          value: "Authentik"
+        - name: CODER_OIDC_ICON_URL
+          value: "https://auth.dataknife.net/static/dist/assets/icons/icon.png"
+        - name: CODER_OIDC_ALLOW_SIGNUPS
+          value: "true"
+        - name: CODER_OIDC_USERNAME_FIELD
+          value: preferred_username
+        - name: CODER_OIDC_EMAIL_FIELD
+          value: email
+        - name: CODER_OIDC_IGNORE_EMAIL_VERIFIED
+          value: "true"
+        # Browser session lifetime (Coder-owned). Default is 24h; activity refreshes
+        # unless CODER_DISABLE_SESSION_EXPIRY_REFRESH=true. Authentik OIDC tokens only
+        # matter at sign-in — they do not drive the Coder cookie after login.
+        - name: CODER_SESSION_DURATION
+          value: "168h"
         - name: CODER_ACCESS_URL
           value: "https://coder.dataknife.net"
       envUseClusterAccessURL: false
