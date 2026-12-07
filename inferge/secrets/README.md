@@ -43,6 +43,9 @@ Use the org Harbor robot account (see [gitops-tools Harbor docs](https://github.
 
 ## Order
 
-1. Namespace + both secrets
-2. Apply `inferge/overlays/prd-apps`
-3. Set `INFERGE_DRY_RUN=false` on ConfigMap `inferge-config` when ready to berth workspaces
+1. Namespace + both secrets. Leave `OPENAI_API_KEY` empty until someone approves which issue fields may be sent to OpenRouter. An empty key stays on heuristic triage. Keep `INFERGE_DRY_RUN=true` until that approval. This repo does not treat dry-run as the control that keeps issue text on the LAN.
+2. Database, before any Inferge writer starts. `inferge-data` is a new claim in namespace `inferge`. It does not reference PVC `slashbay-data`, and the file is `/data/inferge.db`, not `/data/slashbay.db`. Scale the Slashbay Deployment to 0, then copy `/data/slashbay.db` onto `inferge-data` as `/data/inferge.db`. Start Inferge only after that copy. A fresh database is allowed only when an operator has recorded that reset. Do not delete `slashbay-data` until the copy or that recorded reset is done.
+3. On the existing GitRepo `gitops-dev-prd-apps`, replace `slashbay/overlays/prd-apps` with `inferge/overlays/prd-apps`. Add the Inferge path only when the Slashbay path is absent. Do not create a second GitRepo.
+4. Apply `inferge/overlays/prd-apps` only after step 2. Fleet then starts the Deployment on `inferge-data`.
+5. Point GitHub and GitLab webhooks at `inferge.dataknife.net` only after an authenticated delivery reaches Inferge. `keepResources: true` leaves the old Slashbay Deployments, Services, Ingress, and workers with no GitOps owner. Delete those retained Slashbay workloads once Inferge owns delivery, including Ingress `slashbay` on `slashbay.dataknife.net`, so stale senders cannot still reach Slashbay. This cutover ends there; do not run both deployments.
+6. Set `INFERGE_DRY_RUN=false` on ConfigMap `inferge-config` when ready to berth workspaces.
