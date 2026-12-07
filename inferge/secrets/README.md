@@ -1,8 +1,8 @@
-# Slashbay secrets
+# Inferge secrets
 
-Create these in namespace `slashbay` on **prd-apps** before flipping `SLASHBAY_DRY_RUN` to `false`. Never commit filled secrets.
+Create these in namespace `inferge` on **prd-apps** before flipping `INFERGE_DRY_RUN` to `false`. Never commit filled secrets.
 
-## 1. `slashbay-secrets`
+## 1. `inferge-secrets`
 
 | Key | Purpose |
 |-----|---------|
@@ -15,9 +15,9 @@ Create these in namespace `slashbay` on **prd-apps** before flipping `SLASHBAY_D
 | `GITLAB_TOKEN` | Notes/labels on GitLab issues |
 
 ```bash
-kubectl create namespace slashbay --dry-run=client -o yaml | kubectl apply -f -
+kubectl create namespace inferge --dry-run=client -o yaml | kubectl apply -f -
 
-kubectl create secret generic slashbay-secrets -n slashbay \
+kubectl create secret generic inferge-secrets -n inferge \
   --from-literal=OPENAI_API_KEY='...' \
   --from-literal=CURSOR_API_KEY='...' \
   --from-literal=CODER_TOKEN='...' \
@@ -27,7 +27,7 @@ kubectl create secret generic slashbay-secrets -n slashbay \
   --from-literal=GITLAB_TOKEN='...'
 ```
 
-Or copy `slashbay-secrets.yaml.example`, fill `stringData`, `kubectl apply -f` (keep the file out of git).
+Or copy `inferge-secrets.yaml.example`, fill `stringData`, `kubectl apply -f` (keep the file out of git).
 
 ## 2. `harbor-registry-secret`
 
@@ -36,7 +36,7 @@ kubectl create secret docker-registry harbor-registry-secret \
   --docker-server=harbor.dataknife.net \
   --docker-username='robot$library+ci-builder' \
   --docker-password='...' \
-  --namespace=slashbay
+  --namespace=inferge
 ```
 
 Use the org Harbor robot account (see [gitops-tools Harbor docs](https://github.com/DataKnifeAI/gitops-tools/blob/main/docs/HARBOR.md)).
@@ -44,5 +44,5 @@ Use the org Harbor robot account (see [gitops-tools Harbor docs](https://github.
 ## Order
 
 1. Namespace + both secrets
-2. Apply `slashbay/overlays/prd-apps`
-3. Set `SLASHBAY_DRY_RUN=false` on ConfigMap `slashbay-config` when ready to berth workspaces
+2. Apply `inferge/overlays/prd-apps`
+3. Set `INFERGE_DRY_RUN=false` on ConfigMap `inferge-config` when ready to berth workspaces

@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inferge-config
+  namespace: inferge
+  labels:
+    app: inferge
+    app.kubernetes.io/name: inferge
+data:
+  INFERGE_DRY_RUN: "true"
+  INFERGE_STATE_DSN: "sqlite:////data/inferge.db"
+  INFERGE_REPO_ALLOWLIST: "DataKnifeAI/*"
+  INFERGE_TRIGGER_EVENTS: "opened,reopened"
+  INFERGE_MAX_CONCURRENT: "3"
+  INFERGE_TRIAGE_MODEL: "gpt-5-nano"
+  INFERGE_TRIAGE_ESCALATE_MODEL: "gpt-5.6-luna"
+  INFERGE_TRIAGE_ESCALATE_BELOW: "0.7"
+  CODER_ACCESS_URL: "https://coder.dataknife.net"
+  CODER_TEMPLATE: "dkai-agent"
+  CODER_WORKSPACE_OWNER: "me"
+  GITHUB_API_URL: "https://api.github.com"
+  GITLAB_API_URL: "https://gitlab.com/api/v4"
