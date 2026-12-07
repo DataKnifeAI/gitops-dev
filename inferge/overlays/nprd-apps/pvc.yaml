@@ -1,0 +1,19 @@
+# New claim. It does not mount slashbay-data and has no /data/inferge.db.
+# Copy /data/slashbay.db onto this claim as /data/inferge.db before the
+# Deployment starts, unless an operator has recorded a fresh database.
+# See inferge/secrets/README.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: inferge-data
+  namespace: inferge
+  labels:
+    app: inferge
+    app.kubernetes.io/name: inferge
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-csi-nfs
+  resources:
+    requests:
+      storage: 1Gi
