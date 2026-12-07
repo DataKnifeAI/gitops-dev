@@ -25,15 +25,15 @@ Coder provides secure, on-demand development environments (workspaces) that run 
 - **PostgreSQL**: Deployed via [CloudNativePG](https://cloudnative-pg.io/) operator (same pattern as `high-command-postgres` in the cluster)
 - **Storage**: TrueNAS CSI NFS — see [docs/](docs/README.md)
 
-### [Slashbay](https://github.com/DataKnifeAI/slashbay) — Issue-webhook herald
+### [Inferge](https://github.com/DataKnifeAI/inferge) — Issue-webhook herald
 
-Slashbay receives GitHub/GitLab issue webhooks, triages with a cheap LLM, and berths a Coder `dkai-agent` workspace.
+Inferge receives GitHub/GitLab issue webhooks, triages with a cheap LLM, and berths a Coder `dkai-agent` workspace.
 
-- **Path**: `slashbay/`
-- **Namespace**: `slashbay`
-- **Image**: `harbor.dataknife.net/library/slashbay` (GitLab CI → Harbor `library`)
-- **Ingress**: `slashbay.dataknife.net` (webhooks)
-- **Secrets**: [slashbay/secrets/README.md](slashbay/secrets/README.md)
+- **Path**: `inferge/`
+- **Namespace**: `inferge`
+- **Image**: `harbor.dataknife.net/library/inferge` (GitLab CI → Harbor `library`)
+- **Ingress**: `inferge.dataknife.net` (webhooks)
+- **Secrets**: [inferge/secrets/README.md](inferge/secrets/README.md)
 
 ## Prerequisites
 
@@ -54,8 +54,8 @@ gitops-dev/
 │       └── prd-apps/            # prd-apps cluster overlay
 │           ├── fleet.yaml
 │           └── kustomization.yaml
-├── slashbay/
-│   ├── base/                    # Generic Slashbay manifests
+├── inferge/
+│   ├── base/                    # Generic Inferge manifests
 │   ├── overlays/
 │   │   └── prd-apps/            # Self-contained Fleet overlay
 │   └── secrets/                 # Secret examples (not live values)
@@ -80,7 +80,7 @@ postgres://{user}:{password}@{cluster}-rw.{namespace}:5432/{database}?sslmode=di
 ```bash
 kubectl config use-context prd-apps
 kubectl apply -k coder/overlays/prd-apps/
-kubectl apply -k slashbay/overlays/prd-apps/
+kubectl apply -k inferge/overlays/prd-apps/
 ```
 
 ### Fleet (GitOps)

@@ -1,13 +1,19 @@
-# Fleet GitRepo — register this repo to deploy Coder + Slashbay to prd-apps
+# Fleet GitRepo — register this repo to deploy Coder + Inferge to prd-apps
 # Apply to the cluster where Fleet runs (e.g. Rancher management cluster):
 #   kubectl apply -f fleet-gitrepo.yaml
 #
-# If a GitRepo named gitops-dev-prd-apps already exists, add the slashbay
-# path to spec.paths instead of creating a second GitRepo.
+# If GitRepo gitops-dev-prd-apps already exists, replace
+# slashbay/overlays/prd-apps with inferge/overlays/prd-apps in spec.paths.
+# Add the Inferge path only when that Slashbay path is not listed.
+# Do not create a second GitRepo.
+#
+# keepResources stays true, so dropping the Slashbay path does not delete
+# that bundle. Retire those retained workloads after cutover; do not leave
+# Slashbay and Inferge both running. See inferge/secrets/README.md.
 #
 # Requires: Fleet installed, prd-apps cluster registered with label
 # management.cattle.io/cluster-display-name=prd-apps
-# Before Slashbay starts: create secrets — see slashbay/secrets/README.md
+# Before Inferge starts: create secrets — see inferge/secrets/README.md
 apiVersion: fleet.cattle.io/v1alpha1
 kind: GitRepo
 metadata:
@@ -22,7 +28,7 @@ spec:
   branch: main
   paths:
     - coder/overlays/prd-apps
-    - slashbay/overlays/prd-apps
+    - inferge/overlays/prd-apps
   targets:
     - clusterSelector:
         matchLabels:
