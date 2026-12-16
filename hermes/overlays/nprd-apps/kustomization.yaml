@@ -1,0 +1,8 @@
+# Self-contained overlay for Fleet — path is hermes/overlays/nprd-apps
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - operator-helmchart.yaml
+  - hermesagent.yaml

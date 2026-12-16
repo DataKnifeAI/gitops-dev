@@ -35,6 +35,17 @@ Inferge receives GitHub/GitLab issue webhooks, triages with a cheap LLM, and ber
 - **Ingress**: `inferge.dataknife.net` (webhooks)
 - **Secrets**: [inferge/secrets/README.md](inferge/secrets/README.md)
 
+### Hermes gateway — always-on agent (nprd-apps)
+
+Upstream [hermes-agent-operator](https://github.com/hermeum/hermes-agent-operator) plus one `HermesAgent` Webapp. Desktop **Settings → Machines → Remote machine**. Not Coder.
+
+- **Path**: `hermes/`
+- **Cluster**: `nprd-apps`
+- **Namespace**: `hermes`
+- **Ingress**: `hermes.dataknife.net` (Traefik, port 9120)
+- **Fleet**: `hermes/overlays/nprd-apps` via `fleet-gitrepo-hermes-nprd-apps.yaml`
+- **Secrets**: [hermes/secrets/README.md](hermes/secrets/README.md)
+
 ## Prerequisites
 
 - [CloudNativePG operator](https://cloudnative-pg.io/documentation/current/installation/) installed on the cluster
@@ -57,8 +68,12 @@ gitops-dev/
 ├── inferge/
 │   ├── base/                    # Generic Inferge manifests
 │   ├── overlays/
-│   │   └── prd-apps/            # Self-contained Fleet overlay
+│   │   └── nprd-apps/           # Self-contained Fleet overlay
 │   └── secrets/                 # Secret examples (not live values)
+├── hermes/
+│   ├── overlays/
+│   │   └── nprd-apps/           # Operator HelmChart + HermesAgent gateway
+│   └── secrets/
 ├── docs/                        # Deployment and operations documentation
 │   └── truenas-csi/             # TrueNAS CSI driver patches and migration
 └── README.md
@@ -78,14 +93,21 @@ postgres://{user}:{password}@{cluster}-rw.{namespace}:5432/{database}?sslmode=di
 ### Manual (kubectl)
 
 ```bash
-kubectl config use-context prd-apps
-kubectl apply -k coder/overlays/prd-apps/
-kubectl apply -k inferge/overlays/prd-apps/
+kubectl --context prd-apps apply -k coder/overlays/prd-apps/
+kubectl --context nprd-apps apply -k inferge/overlays/nprd-apps/
+kubectl --context nprd-apps apply -k hermes/overlays/nprd-apps/
 ```
+
+Prefer Fleet. Hermes also needs `hermes-gateway-env` first — [hermes/secrets/README.md](hermes/secrets/README.md).
 
 ### Fleet (GitOps)
 
-Configure a Fleet GitRepo to monitor this repository and target the `prd-apps` cluster.
+- `prd-apps`: `fleet-gitrepo.yaml` (Coder)
+- `nprd-apps`: `fleet-gitrepo-nprd-apps.yaml` (Inferge), `fleet-gitrepo-hermes-nprd-apps.yaml` (Hermes gateway)
+
+```bash
+kubectl --context rancher apply -f fleet-gitrepo-hermes-nprd-apps.yaml
+```
 
 ## Adding New Tools
 

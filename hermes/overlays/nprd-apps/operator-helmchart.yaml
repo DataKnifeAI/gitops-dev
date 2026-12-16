@@ -1,0 +1,40 @@
+# Upstream operator only — Bolster does not replace this.
+# Chart: https://github.com/hermeum/hermes-agent-operator
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: hermes-agent-operator
+  namespace: hermes
+  labels:
+    app.kubernetes.io/name: hermes-agent-operator
+    managed-by: gitops
+    cluster: nprd-apps
+spec:
+  chart: oci://ghcr.io/hermeum/charts/hermes-agent-operator
+  version: "0.6.0"
+  targetNamespace: hermes
+  failurePolicy: reinstall
+  valuesContent: |-
+    fullnameOverride: hermes-agent
+    manager:
+      replicas: 1
+      heartbeat:
+        enabled: false
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi
+    rbac:
+      namespaced: false
+    crd:
+      enabled: true
+      keep: true
+    metrics:
+      enabled: false
+    certManager:
+      enabled: false
+    prometheus:
+      enabled: false

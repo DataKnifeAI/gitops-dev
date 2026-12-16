@@ -1,0 +1,64 @@
+# Slice 0 durable gateway. Desktop Settings → Machines → Remote machine
+# uses the Webapp (9120), not the API server (8642).
+# Secret hermes-gateway-env must exist before the Webapp listener starts
+# (see hermes/secrets/README.md).
+apiVersion: agents.hermeum.app/v1
+kind: HermesAgent
+metadata:
+  name: gateway
+  namespace: hermes
+  labels:
+    app.kubernetes.io/name: hermes
+    app.kubernetes.io/instance: gateway
+    app.kubernetes.io/part-of: bolster
+    managed-by: gitops
+    cluster: nprd-apps
+spec:
+  hermes:
+    ports:
+      - name: webapp
+        containerPort: 9120
+        protocol: TCP
+    envFrom:
+      - secretRef:
+          name: hermes-gateway-env
+    resources:
+      requests:
+        cpu: 250m
+        memory: 1Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi
+    config:
+      apiServer:
+        enabled: false
+      raw:
+        webapp:
+          enabled: true
+          host: 0.0.0.0
+          port: 9120
+          public_url: "https://hermes.dataknife.net"
+        dashboard:
+          trusted_proxies:
+            - "10.42.0.0/16"
+            - "10.43.0.0/16"
+  storage:
+    persistence:
+      enabled: true
+      size: 20Gi
+      storageClassName: truenas-csi-nfs
+  networking:
+    service:
+      type: ClusterIP
+    ingress:
+      enabled: true
+      className: traefik
+      hosts:
+        - host: hermes.dataknife.net
+          paths:
+            - path: /
+              pathType: Prefix
+              port: 9120
+      tls:
+        - hosts:
+            - hermes.dataknife.net
