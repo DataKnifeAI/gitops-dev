@@ -1,0 +1,24 @@
+name: Lint
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  yaml:
+    uses: DataKnifeAI/sunobe/.github/workflows/yaml.yml@main
+    with:
+      paths: >-
+        .github/workflows/*.yml
+        *.yaml
+        coder/base/*.yaml
+        coder/overlays/prd-apps/*.yaml
+        inferge/base/*.yaml
+        inferge/overlays/nprd-apps/*.yaml
+        inferge/overlays/_unused/prd-apps/*.yaml
