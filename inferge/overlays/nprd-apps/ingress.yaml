@@ -34,4 +34,3 @@ spec:
                 name: inferge
                 port:
                   number: 80
-
